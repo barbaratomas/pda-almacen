@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#17324D">
+<title>PDA Almacén · ASINDOWN Formación</title>
+<meta name="claude:search" content="App de PDA de almacén para practicar logística: recepción de mercancía, picking de pedidos, ubicación, inventario por ubicación, consulta de stock y etiquetas con código de barras. Se maneja con el lector de la PDA, la cámara o escribiendo el código. Diseño de terminal de radiofrecuencia con botones grandes y panel de profesorado.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--navy:#0F2A44;--navy2:#1D4E79;--acc:#F28C28;--ok:#1E9E5A;--okbg:#E5F5EC;--err:#D23B3B;--errbg:#FBE9E9;--warn:#C98A06;--warnbg:#FDF4DC;--bg:#F2F4F7;--card:#fff;--ink:#1B2430;--mut:#5B6676;--line:#D5DCE5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Inter',Roboto,system-ui,-apple-system,Arial,sans-serif;background:#C9D2DC;color:var(--ink);font-size:16px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.status{background:#081A2B;color:#9FB3C8;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:5px 12px;font-weight:500}.status .r{display:flex;gap:8px;align-items:center}.status svg{width:14px;height:14px}.dot{width:7px;height:7px;border-radius:50%;background:#34C77B;display:inline-block;box-shadow:0 0 0 3px rgba(52,199,123,.18)}
+header{background:linear-gradient(180deg,#123354,#0F2A44);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 10px;min-height:56px;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+header button{background:rgba(255,255,255,.12);border:0;color:#fff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+header button svg{width:22px;height:22px}
+header .ttl{flex:1;min-width:0}
+header .ttl b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ttl small{display:block;font-size:12px;color:#AFC3D8}
+.brand{display:flex;align-items:center;gap:8px}
+.brand img{height:30px;background:#fff;border-radius:6px;padding:2px 6px}
+.wm{font-weight:800;letter-spacing:.5px;font-size:15px;line-height:1.05}
+.wm span{display:block;font-weight:500;font-size:11px;color:var(--acc);letter-spacing:1.5px;text-transform:uppercase}
+main{flex:1;padding:14px 12px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;background:#fff;border:1px solid #E1E6EC;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:112px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tile:last-child:nth-child(odd){grid-column:span 2;min-height:84px}.tile:active{transform:scale(.98);background:#F6F8FA}
+.tile .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center}
+.tile .ic svg{width:24px;height:24px}
+.tile b{font-size:16px}
+.tile small{color:var(--mut);font-size:12.5px;line-height:1.3}
+.scanbar{display:flex;gap:8px;margin-bottom:12px;position:relative}.scanwrap{flex:1;position:relative;min-width:0}.scanwrap svg.bc{position:absolute;left:12px;top:15px;width:22px;height:22px;color:var(--acc)}.scanst{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ok);letter-spacing:.6px;text-transform:uppercase;margin:0 0 6px 2px}.scanst .dot{animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.35}}
+.scanbar input{width:100%;height:52px;border:2px solid var(--acc);border-radius:12px;padding:0 12px 0 42px;font-size:17px;font-family:var(--mono);background:#FFFBF5;min-width:0}
+.scanbar input:focus{outline:none;box-shadow:0 0 0 3px rgba(242,140,40,.25)}
+.sbtn{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--navy)}
+.sbtn svg{width:24px;height:24px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:12px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;margin-top:8px}
+.btn.acc{background:var(--acc)}.btn.ok{background:var(--ok)}.btn.err{background:var(--err)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.sm{height:42px;font-size:15px}
+.btn:disabled{opacity:.45}.btn svg{width:22px;height:22px;flex:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:6px}
+.big{font-size:34px;font-weight:800;font-family:var(--mono);letter-spacing:1px;color:var(--navy)}
+.instr{font-size:20px;font-weight:700;margin:4px 0 10px}
+.prod{display:flex;gap:12px;align-items:center}
+.emo{width:58px;height:58px;border-radius:12px;background:#F1F4F8;display:grid;place-items:center;font-size:32px;flex:none}
+.prod b{font-size:16px;display:block}
+.mono{font-family:var(--mono)}
+.mut{color:var(--mut);font-size:13.5px}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.li:last-child{border-bottom:0}
+.li .emo{width:44px;height:44px;font-size:24px}
+.li .grow{flex:1;min-width:0}
+.li b{display:block;font-size:15px}
+.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.p-pend{background:#E8EEF5;color:var(--navy2)}.p-cur{background:var(--warnbg);color:var(--warn)}.p-ok{background:var(--okbg);color:var(--ok)}.p-err{background:var(--errbg);color:var(--err)}
+.qty{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0}
+.qty button{width:58px;height:58px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:28px;font-weight:700;color:var(--navy);cursor:pointer}
+.qty input{width:110px;height:58px;text-align:center;font-size:30px;font-weight:800;border:2px solid var(--navy);border-radius:14px}
+.prog{height:8px;background:#DCE3EA;border-radius:9px;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--acc)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);width:calc(100% - 24px);max-width:456px;padding:14px 16px;border-radius:14px;color:#fff;font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center;transition:transform .2s;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{background:var(--ok)}#toast.err{background:var(--err)}#toast.info{background:var(--navy2)}
+.flash-ok{animation:fok .5s}.flash-err{animation:ferr .6s}
+@keyframes fok{0%{box-shadow:inset 0 0 0 999px rgba(30,158,90,.25)}100%{box-shadow:none}}
+@keyframes ferr{0%,40%{box-shadow:inset 0 0 0 999px rgba(210,59,59,.25)}100%{box-shadow:none}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+td.n,th.n{text-align:right}
+.diffp{color:var(--ok);font-weight:700}.diffn{color:var(--err);font-weight:700}
+.field{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:17px;background:#fff}
+label.lb{display:block;font-size:13px;color:var(--mut);font-weight:700;margin:6px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:12px;background:#DFE5EC;padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:9px;font:inherit;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lab{background:#fff;border:1px dashed #9AA6B4;border-radius:8px;padding:8px;text-align:center;page-break-inside:avoid;break-inside:avoid}
+.lab .t{font-size:12.5px;font-weight:700;line-height:1.2;min-height:30px;display:flex;align-items:center;justify-content:center;gap:4px}
+.lab svg{width:100%;height:56px;display:block;margin:4px 0}
+.lab .c{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:1px}
+.lab.loc .t{font-size:22px;font-family:var(--mono)}
+#cam{position:fixed;inset:0;background:#000;z-index:60;display:none;flex-direction:column}
+#cam.on{display:flex}
+#cam video{flex:1;width:100%;object-fit:cover}
+#cam .frame{position:absolute;left:10%;right:10%;top:35%;height:22%;border:3px solid var(--acc);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#cam .frame::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}
+#cam .bar{position:absolute;bottom:0;left:0;right:0;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;color:#fff}
+.done{text-align:center;padding:10px 0}
+.done .ck{width:76px;height:76px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px}
+.done .ck svg{width:40px;height:40px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--navy)}.kpi small{font-size:11.5px;color:var(--mut)}
+#printArea{display:none}
+.tkwrap{background:#E3E8EE;border-radius:14px;padding:16px 0 22px;display:flex;justify-content:center;margin-bottom:8px}
+.tk{background:#fff;color:#000;font-family:var(--mono);font-size:12.5px;line-height:1.35;padding:14px 12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.15);position:relative}
+.tk .c{text-align:center}.tk .b{font-weight:800}.tk .big{font-size:16px;font-weight:800;letter-spacing:.5px;color:#000;font-family:var(--mono)}
+.tk hr{border:0;border-top:1.5px dashed #000;margin:7px 0}
+.tk .r{display:flex;justify-content:space-between;gap:6px}.tk .r span:last-child{text-align:right;white-space:nowrap}
+.tk .ln{margin:5px 0}.tk .ln .nm{font-weight:700}
+.tk svg{width:100%;height:46px;display:block;margin:6px 0 2px}
+.tk .inv{background:#000;color:#fff;text-align:center;font-weight:800;padding:3px 0;letter-spacing:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hero{background:linear-gradient(135deg,#0F2A44,#1D4E79);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(242,140,40,.18)}
+.hero small{color:#AFC3D8;font-size:12.5px}.hero h2{margin:2px 0 12px;font-size:21px}
+.hk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}
+.hk div{background:rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.hk b{display:block;font-size:22px}.hk span{font-size:11.5px;color:#C9D7E6}
+.sec{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin:16px 2px 8px}
+.next{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E1E6EC;border-left:5px solid var(--acc);border-radius:14px;padding:12px;cursor:pointer;margin-bottom:4px}
+.next .grow{flex:1;min-width:0}.next b{display:block}.next .go{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center}.next .go svg{width:20px;height:20px}
+.stepper{display:flex;align-items:center;margin:2px 0 12px}.stepper .s{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:70px;font-size:11px;font-weight:700;color:var(--mut);text-align:center}
+.stepper .c{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E3E8EE;color:var(--mut);font-weight:800;font-size:14px}
+.stepper .s.on .c{background:var(--acc);color:#fff;box-shadow:0 0 0 4px rgba(242,140,40,.2)}.stepper .s.on{color:var(--ink)}
+.stepper .s.ok .c{background:var(--ok);color:#fff}.stepper .ln{flex:1;height:3px;background:#E3E8EE;border-radius:3px;margin-bottom:18px}.stepper .ln.ok{background:var(--ok)}
+.locb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0}
+.locb div{background:#0F2A44;color:#fff;border-radius:12px;padding:10px 6px;text-align:center}
+.locb small{display:block;font-size:11px;color:#AFC3D8;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.locb b{display:block;font-family:var(--mono);font-size:30px;line-height:1.15}
+.locb div:first-child{background:var(--acc)}.locb div:first-child small{color:#FFE8D2}
+.mine{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mine div{background:#fff;border:1px solid #E1E6EC;border-radius:12px;padding:10px;text-align:center}.mine b{display:block;font-size:20px;color:var(--navy)}.mine small{font-size:11.5px;color:var(--mut)}
+#dlg{position:fixed;inset:0;background:rgba(14,34,54,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:20px}#dlg.on{display:flex}#dlg .box{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%}#dlg p{font-size:17px;font-weight:600;margin:0 0 8px;line-height:1.35}
+@media print{
+  body{background:#fff}#app,#toast,#cam{display:none!important}
+  #printArea{display:block}
+  #printArea .labels{grid-template-columns:repeat(3,1fr);gap:6mm}
+  #printArea .lab{border:1px dashed #888}
+  #printArea h2{font-family:Arial;font-size:14pt;margin:0 0 6mm}
+  #printArea .tk{box-shadow:none;padding:2mm 1mm}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="status"><span id="stOp">—</span><span class="r"><span class="dot"></span>WMS <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><rect x="4" y="9" width="11" height="6" fill="currentColor" stroke="none"/><path d="M22 11v2"/></svg><b id="stClock" style="color:#fff">--:--</b></span></div>
+  <header>
+    <button id="bBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div class="ttl" id="hTitle"></div>
+    <button id="bHome" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="toast"></div>
+<div id="cam"><video id="camV" playsinline muted></video><div class="frame"></div>
+  <div class="bar"><div id="camMsg">Apunta al código de barras</div><button class="btn err" id="camClose" style="max-width:300px">Cerrar cámara</button></div></div>
+<div id="printArea"></div>
+<div id="dlg"></div>
+
+<script>
+/* ============ DATOS INICIALES ============ */
+const KEY='pda_asindown_v1';
+function seed(){
+  return {
+    op:'', ops:[], logo:'', seq:{ped:5,alb:3},
+    products:[
+      {sku:'P1001',name:'Agua mineral 1,5 L (pack 6)',e:'💧',loc:'A-01-1',stock:24,min:10},
+      {sku:'P1002',name:'Aceite de oliva 1 L',e:'🫒',loc:'A-01-2',stock:18,min:8},
+      {sku:'P1003',name:'Arroz redondo 1 kg',e:'🍚',loc:'A-02-1',stock:30,min:10},
+      {sku:'P1004',name:'Leche entera 1 L (pack 6)',e:'🥛',loc:'A-02-2',stock:20,min:8},
+      {sku:'P1005',name:'Galletas María 800 g',e:'🍪',loc:'B-01-1',stock:15,min:6},
+      {sku:'P1006',name:'Papel higiénico (12 rollos)',e:'🧻',loc:'B-01-2',stock:12,min:6},
+      {sku:'P1007',name:'Detergente líquido 3 L',e:'🧴',loc:'B-02-1',stock:9,min:5},
+      {sku:'P1008',name:'Juego de toallas',e:'🧺',loc:'B-02-2',stock:14,min:5},
+      {sku:'P1009',name:'Taza de cerámica',e:'☕',loc:'C-01-1',stock:40,min:12},
+      {sku:'P1010',name:'Lámpara de mesa',e:'💡',loc:'C-01-2',stock:6,min:4},
+      {sku:'P1011',name:'Cojín 40 x 40 cm',e:'🛋️',loc:'C-02-1',stock:10,min:4},
+      {sku:'P1012',name:'Caja de almacenaje',e:'📦',loc:'C-02-2',stock:25,min:8}
+    ],
+    locations:['A-01-1','A-01-2','A-02-1','A-02-2','B-01-1','B-01-2','B-02-1','B-02-2','C-01-1','C-01-2','C-02-1','C-02-2','D-01-1','D-01-2'],
+    orders:[
+      {id:'PED-0001',client:'Supermercado La Plaza',status:'pend',lines:[{sku:'P1001',qty:3},{sku:'P1003',qty:2},{sku:'P1005',qty:4}]},
+      {id:'PED-0002',client:'Tienda Hogar Centro',status:'pend',lines:[{sku:'P1009',qty:6},{sku:'P1011',qty:2},{sku:'P1010',qty:1},{sku:'P1008',qty:2}]},
+      {id:'PED-0003',client:'Bar Avenida',status:'pend',lines:[{sku:'P1002',qty:2},{sku:'P1004',qty:3}]},
+      {id:'PED-0004',client:'Residencia El Pinar',status:'pend',lines:[{sku:'P1006',qty:4},{sku:'P1007',qty:2},{sku:'P1012',qty:3}]}
+    ],
+    receipts:[
+      {id:'ALB-0001',supplier:'Distribuciones Levante',status:'pend',lines:[{sku:'P1001',exp:12,rec:0},{sku:'P1004',exp:6,rec:0},{sku:'P1005',exp:10,rec:0}]},
+      {id:'ALB-0002',supplier:'Menaje Valencia S.L.',status:'pend',lines:[{sku:'P1009',exp:24,rec:0},{sku:'P1012',exp:10,rec:0}]}
+    ],
+    moves:[]
+  };
+}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.products) S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const PIN='1234';
+function ask(msg,yes='Sí, confirmar',no='Cancelar'){return new Promise(res=>{const d=document.querySelector('#dlg');d.innerHTML=`<div class="box"><p>${String(msg).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p><div class="row"><button class="btn ghost" id="dN">${no}</button><button class="btn acc" id="dY">${yes}</button></div></div>`;d.classList.add('on');const end=v=>{d.classList.remove('on');res(v)};d.querySelector('#dY').onclick=()=>end(true);d.querySelector('#dN').onclick=()=>end(false)})}
+
+/* ============ UTILIDADES ============ */
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const prod=sku=>S.products.find(p=>p.sku===sku);
+const isLoc=c=>S.locations.includes(c);
+const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
+function log(type,o){S.moves.unshift(Object.assign({t:Date.now(),op:S.op,type},o));if(S.moves.length>2000)S.moves.length=2000;save()}
+const I={
+ back:'',truck:'<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+ cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+ move:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+ inv:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><polyline points="9 14 11 16 15 12"/>',
+ search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+ box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+ code:'<path d="M3 5v14M6 5v14M9.5 5v14M13 5v14M16 5v14M18.5 5v14M21 5v14"/>',
+ user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ kbd:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ tick:'<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/>',
+ arrow:'<polyline points="9 18 15 12 9 6"/>',
+ check:'<polyline points="20 6 9 17 4 12"/>'
+};
+const svg=(k,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+function stepper(i,labels){return `<div class="stepper">${labels.map((l,k)=>`${k?`<div class="ln ${k<=i?'ok':''}"></div>`:''}<div class="s ${k<i?'ok':k===i?'on':''}"><div class="c">${k<i?'✓':k+1}</div>${l}</div>`).join('')}</div>`}
+function locBlocks(l){const p=String(l).split('-');return `<div class="locb"><div><small>Pasillo</small><b>${h(p[0])}</b></div><div><small>Módulo</small><b>${h(p[1])}</b></div><div><small>Balda</small><b>${h(p[2])}</b></div></div>`}
+/* sonido y vibración, como una PDA real */
+let AC;
+function tone(f,d,when=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+when;o.start(t);o.stop(t+d)}catch(e){}}
+function beepOk(){tone(1500,.08);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+function beepErr(){tone(260,.18);tone(200,.25,.22);try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}}
+let tT;
+function toast(msg,type='info'){const t=$('#toast');t.className=type+' show';t.innerHTML=(type==='ok'?'✔ ':type==='err'?'✖ ':'')+h(msg);clearTimeout(tT);tT=setTimeout(()=>t.className=type,type==='err'?3200:2000);
+  if(type==='ok'){beepOk();view.classList.remove('flash-ok');void view.offsetWidth;view.classList.add('flash-ok')}
+  if(type==='err'){if(S.op){S.errs=S.errs||{};S.errs[S.op]=(S.errs[S.op]||0)+1;save()}beepErr();view.classList.remove('flash-err');void view.offsetWidth;view.classList.add('flash-err')}}
+
+/* ============ CÓDIGO DE BARRAS CODE 128 ============ */
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function barcode(text){
+  const v=[104];for(const ch of text){const c=ch.charCodeAt(0)-32;if(c>=0&&c<95)v.push(c)}
+  let s=104;for(let i=1;i<v.length;i++)s+=v[i]*i;v.push(s%103);v.push(106);
+  const w=v.map(x=>C128[x]).join('');let x=10,r='';
+  for(let i=0;i<w.length;i++){const k=+w[i];if(i%2===0)r+=`<rect x="${x}" y="0" width="${k}" height="50"/>`;x+=k}
+  return `<svg viewBox="0 0 ${x+10} 50" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="${x+10}" height="50" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+/* ============ ESCÁNER ============ */
+let scanHandler=null;
+function scan(raw){const code=String(raw).trim().toUpperCase();if(!code)return;if(scanHandler)scanHandler(code);else toast('Aquí no hace falta escanear','info')}
+function scanBar(ph){return `<div class="scanst"><span class="dot"></span>Escáner listo</div><div class="scanbar"><div class="scanwrap">${svg('code',2.2).replace('<svg','<svg class="bc"')}<input id="scanIn" inputmode="none" autocomplete="off" autocapitalize="characters" placeholder="${h(ph||'Escanea o escribe el código')}"></div><button class="sbtn" id="kbBtn" title="Teclado">${svg('kbd')}</button><button class="sbtn" id="camBtn" title="Cámara">${svg('cam')}</button></div>`}
+function wireScan(){
+  const i=$('#scanIn');if(!i)return;
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=i.value;i.value='';scan(v)}});
+  $('#kbBtn').onclick=()=>{i.setAttribute('inputmode',i.getAttribute('inputmode')==='none'?'text':'none');i.blur();setTimeout(()=>i.focus(),50)};
+  $('#camBtn').onclick=openCam;
+  setTimeout(()=>i.focus(),60);
+}
+/* lector de la PDA en modo teclado cuando no hay campo con foco */
+let buf='',bufT=0;
+document.addEventListener('keydown',e=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;const n=Date.now();if(n-bufT>120)buf='';bufT=n;
+  if(e.key==='Enter'){if(buf.length>1)scan(buf);buf='';return}if(e.key.length===1)buf+=e.key});
+view.addEventListener('click',e=>{if(e.target.closest('input,button,select,textarea,a,.li,.tile'))return;const i=$('#scanIn');if(i)i.focus()});
+
+/* cámara del dispositivo */
+let camStream=null,camLoop=null;
+async function openCam(){
+  if(!('BarcodeDetector' in window)){toast('Este navegador no lee códigos con la cámara. Usa el gatillo de la PDA o escribe el código.','err');return}
+  try{
+    const sup=await BarcodeDetector.getSupportedFormats();
+    const det=new BarcodeDetector({formats:sup.filter(f=>['code_128','ean_13','ean_8','code_39','qr_code','upc_a'].includes(f))});
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('#camV');v.srcObject=camStream;await v.play();$('#cam').classList.add('on');
+    const tick=async()=>{if(!camStream)return;try{const r=await det.detect(v);if(r.length){const c=r[0].rawValue;closeCam();scan(c);return}}catch(e){}camLoop=setTimeout(tick,180)};tick();
+  }catch(e){closeCam();toast('No se pudo abrir la cámara. Revisa los permisos o abre la app en el navegador.','err')}
+}
+function closeCam(){clearTimeout(camLoop);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('#cam').classList.remove('on');const i=$('#scanIn');if(i)setTimeout(()=>i.focus(),50)}
+$('#camClose').onclick=closeCam;
+
+/* ============ NAVEGACIÓN ============ */
+let stack=[];
+function go(fn,...a){stack.push([fn,a]);try{history.pushState({n:stack.length},'')}catch(e){}run()}
+function run(){const [fn,a]=stack[stack.length-1];scanHandler=null;window.scrollTo(0,0);fn(...a);$('#bBack').style.visibility=stack.length>1?'visible':'hidden'}
+function home(){stack=[[S.op?screenHome:screenLogin,[]]];run()}
+window.addEventListener('popstate',()=>{if(stack.length>1){stack.pop();run()}});
+$('#bBack').onclick=()=>{if(stack.length>1){try{history.back()}catch(e){stack.pop();run()}}};
+$('#bHome').onclick=home;
+function head(title,sub){$('#hTitle').innerHTML=`<b>${h(title)}</b>${sub?`<small>${h(sub)}</small>`:''}`}
+function brandHead(){$('#hTitle').innerHTML=`<div class="brand">${S.logo?`<img src="${S.logo}" alt="ASINDOWN Formación">`:`<div class="wm">ASINDOWN<span>Formación</span></div>`}</div>`}
+setInterval(()=>{$('#stClock').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})},1000);
+function setOp(){$('#stOp').textContent=S.op?('👤 '+S.op):'Sin operario'}
+
+/* ============ PANTALLAS ============ */
+function screenLogin(){
+  brandHead();setOp();
+  view.innerHTML=`<div class="card"><div class="step">Inicio de turno</div><div class="instr">¿Quién trabaja hoy con la PDA?</div>
+  <label class="lb">Tu nombre</label><input class="field" id="opName" placeholder="Escribe tu nombre" autocomplete="off">
+  ${S.ops.length?`<div class="chips">${S.ops.map(o=>`<button class="chip" data-o="${h(o)}">${h(o)}</button>`).join('')}</div>`:''}
+  <button class="btn acc" id="opGo">Entrar</button></div>
+  <p class="mut" style="text-align:center">Almacén de prácticas · Módulo de Logística y Comercio</p>`;
+  const enter=n=>{n=n.trim();if(!n){toast('Escribe tu nombre','err');return}S.op=n;if(!S.ops.includes(n))S.ops.push(n);log('login',{});save();toast('Hola, '+n,'ok');home()};
+  $('#opGo').onclick=()=>enter($('#opName').value);
+  $('#opName').onkeydown=e=>{if(e.key==='Enter')enter(e.target.value)};
+  view.querySelectorAll('.chip').forEach(c=>c.onclick=()=>enter(c.dataset.o));
+}
+
+function screenHome(){
+  brandHead();setOp();
+  const pend=S.orders.filter(o=>o.status!=='done'),rp=S.receipts.filter(r=>r.status!=='done').length,low=S.products.filter(p=>p.stock<=p.min).length;
+  const d0=new Date();d0.setHours(0,0,0,0);const mine=S.moves.filter(m=>m.op===S.op&&m.t>=d0.getTime());
+  const lines=mine.filter(m=>m.type==='salida').length,units=mine.filter(m=>/salida|entrada/.test(m.type)).reduce((a,m)=>a+Math.abs(m.qty||0),0);
+  const login=mine.filter(m=>m.type==='login').pop();const hr=new Date().getHours();
+  const hi=hr<14?'Buenos días':hr<21?'Buenas tardes':'Buenas noches';
+  const T=[['Recepción','truck','#2E7D5B','Entrada de mercancía',screenRecList,rp],
+           ['Picking','cart','#E07A12','Preparar pedidos',screenPickList,pend.length],
+           ['Ubicar','move','#4F5FB0','Colocar o mover',screenMove],
+           ['Inventario','inv','#7A4FA0','Recuento por ubicación',screenInv],
+           ['Consultar','search','#1D4E79','Ficha de artículo',screenQuery],
+           ['Stock','box','#2F86B5','Existencias',screenStock,low,'#D23B3B'],
+           ['Etiquetas','code','#4A5568','Códigos de barras',screenLabels],
+           ['Tickets','tick','#B7791F','Ver e imprimir tickets',screenTickets],
+           ['Profesorado','user','#9B2C2C','Panel y ajustes',screenTeacherGate]];
+  const nx=pend.find(o=>o.status==='cur')||pend[0];
+  view.innerHTML=`<div class="hero"><small>${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}${login?' · Turno desde '+new Date(login.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''}</small><h2>${hi}, ${h(S.op)}</h2>
+   <div class="hk"><div><b>${pend.length}</b><span>Pedidos pendientes</span></div><div><b>${rp}</b><span>Recepciones</span></div><div><b style="color:${low?'#FFB4A8':'#fff'}">${low}</b><span>Alertas de stock</span></div></div></div>
+  ${nx?`<div class="sec">Siguiente tarea</div><div class="next" id="nx"><div class="emo" style="width:44px;height:44px;font-size:22px">🧾</div><div class="grow"><b>Preparar ${nx.id}</b><span class="mut">${h(nx.client)} · ${nx.lines.length} líneas</span></div><div class="go">${svg('arrow',2.6)}</div></div>`:''}
+  <div class="sec">Funciones</div>
+  <div class="tiles">${T.map((t,i)=>`<button class="tile" data-i="${i}"><span class="ic" style="background:${t[2]}1A;color:${t[2]}">${svg(t[1])}</span>${t[5]?`<span class="pill" style="position:absolute;top:12px;right:12px;background:${t[6]||'#0F2A44'};color:#fff">${t[5]}</span>`:''}<b>${t[0]}</b><small>${h(t[3])}</small></button>`).join('')}</div>
+  <div class="sec">Mi turno hoy</div>
+  <div class="mine"><div><b>${lines}</b><small>Líneas preparadas</small></div><div><b>${units}</b><small>Unidades movidas</small></div><div><b>${(S.errs||{})[S.op]||0}</b><small>Avisos de error</small></div></div>
+  <button class="btn ghost sm" id="chg" style="margin-top:14px">Cerrar turno / cambiar operario</button>`;
+  view.querySelectorAll('.tile').forEach(b=>b.onclick=()=>go(T[b.dataset.i][4]));
+  if(nx)$('#nx').onclick=()=>{go(screenPickList);openOrder(nx.id)};
+  $('#chg').onclick=()=>{log('logout',{});S.op='';save();home()};
+  scanHandler=c=>{if(prod(c)||isLoc(c))go(screenQuery,c);else if(S.orders.find(o=>o.id===c)){go(screenPickList);openOrder(c)}else toast('Código no reconocido: '+c,'err')};
+}
+
+/* ---------- PICKING ---------- */
+const stPill=s=>s==='done'?'<span class="pill p-ok">Terminado</span>':s==='cur'?'<span class="pill p-cur">En curso</span>':'<span class="pill p-pend">Pendiente</span>';
+function screenPickList(){
+  head('Picking','Elige un pedido o escanea su código');
+  const os=[...S.orders].sort((a,b)=>(a.status==='done')-(b.status==='done'));
+  view.innerHTML=scanBar('Escanea el código del pedido')+`<div class="list">${os.map(o=>`<div class="li" data-id="${o.id}"><div class="emo">🧾</div><div class="grow"><b class="mono">${o.id}</b><span class="mut">${h(o.client)} · ${o.lines.length} líneas</span></div>${stPill(o.status)}</div>`).join('')||'<div class="li">No hay pedidos</div>'}</div>`;
+  wireScan();
+  view.querySelectorAll('.li[data-id]').forEach(l=>l.onclick=()=>openOrder(l.dataset.id));
+  scanHandler=c=>{if(S.orders.find(o=>o.id===c))openOrder(c);else toast('Ese código no es un pedido','err')};
+}
+function openOrder(id){const o=S.orders.find(x=>x.id===id);if(o.status==='done'){go(screenPickDone,id);return}if(o.status==='pend'){o.status='cur';o.lines.forEach(l=>{l.picked=l.picked||0});save()}go(screenPick,id)}
+let PK={step:'loc',n:0};
+function screenPick(id){
+  const o=S.orders.find(x=>x.id===id);const idx=o.lines.findIndex(l=>!l.done);
+  if(idx<0){o.status='done';o.doneAt=Date.now();o.op=S.op;log('pedido',{ref:o.id});save();stack.pop();go(screenPickDone,id);return}
+  if(PK.id!==id||PK.idx!==idx)PK={id,idx,step:'loc',n:0};
+  const l=o.lines[idx],p=prod(l.sku),doneN=o.lines.filter(x=>x.done).length;
+  head(o.id,o.client);
+  const prodCard=`<div class="prod"><div class="emo">${p.e}</div><div><b>${h(p.name)}</b><span class="mut mono">${p.sku}</span> · <span class="mut">Pedir: <b style="display:inline">${l.qty} uds</b></span></div></div>`;
+  let body='';
+  const stp=stepper({loc:0,sku:1,qty:2}[PK.step],['Ubicación','Artículo','Cantidad']);
+  if(PK.step==='loc') body=`<div class="card">${stp}<div class="instr">Ve a la ubicación <span class="mono" style="color:var(--acc)">${p.loc}</span></div>${locBlocks(p.loc)}<div class="mut" style="margin-top:8px">Escanea la etiqueta de la estantería.</div></div><div class="card">${prodCard}</div>`;
+  if(PK.step==='sku') body=`<div class="card">${stp}<div class="instr">Escanea el producto</div>${prodCard}</div><div class="card mut">📍 Estás en <b class="mono">${p.loc}</b></div>`;
+  if(PK.step==='qty') body=`<div class="card">${stp}<div class="instr">Coge <span style="color:var(--acc)">${l.qty}</span> unidades</div>${prodCard}
+    <div class="qty"><button id="qm">−</button><input id="qv" type="number" inputmode="numeric" value="${PK.n}" min="0"><button id="qp">+</button></div>
+    <div class="mut" style="text-align:center">Cada vez que escanees el producto se suma 1</div>
+    <button class="btn ok" id="qOk">${svg('check',3)} Confirmar</button>
+    <button class="btn ghost sm" id="qInc">No hay suficiente producto (incidencia)</button></div>`;
+  view.innerHTML=`<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between"><b>Línea ${idx+1} de ${o.lines.length}</b><span class="mut">${doneN} hechas</span></div><div class="prog"><i style="width:${doneN/o.lines.length*100}%"></i></div></div>`+scanBar()+body;
+  wireScan();
+  if(PK.step==='qty'){
+    const qv=$('#qv');$('#qm').onclick=()=>{qv.value=Math.max(0,(+qv.value||0)-1);PK.n=+qv.value};$('#qp').onclick=()=>{qv.value=(+qv.value||0)+1;PK.n=+qv.value};qv.oninput=()=>PK.n=+qv.value||0;
+    $('#qOk').onclick=async()=>{const n=+qv.value||0;
+      if(n<=0){toast('Indica cuántas unidades has cogido','err');return}
+      if(n>l.qty){toast('Has cogido más de lo que pide el pedido ('+l.qty+')','err');return}
+      if(n>p.stock){toast('No hay tanto stock en el sistema ('+p.stock+')','err');return}
+      if(n<l.qty){if(!await ask('El pedido pide '+l.qty+' y has cogido '+n+'. ¿Confirmar pedido incompleto?'))return;l.inc=true}
+      l.picked=n;l.done=true;p.stock-=n;log('salida',{sku:p.sku,qty:-n,loc:p.loc,ref:o.id});save();toast('Línea preparada: '+n+' uds','ok');run()};
+    $('#qInc').onclick=async()=>{const n=+qv.value||0;if(!await ask('¿Avisar de que falta producto? Se registrará como incidencia.'))return;
+      l.picked=Math.min(n,p.stock);l.done=true;l.inc=true;p.stock-=l.picked;log('incidencia',{sku:p.sku,qty:-l.picked,loc:p.loc,ref:o.id,note:'Falta producto'});save();toast('Incidencia registrada','info');run()};
+  }
+  scanHandler=c=>{
+    if(PK.step==='loc'){if(c===p.loc){PK.step='sku';toast('Ubicación correcta','ok');run()}else toast(isLoc(c)?'Ubicación incorrecta. Tienes que ir a '+p.loc:'Eso no es una ubicación','err')}
+    else if(PK.step==='sku'){if(c===p.sku){PK.step='qty';PK.n=1;toast('Artículo correcto','ok');run()}else toast(prod(c)?'Artículo equivocado: '+prod(c).name:'Código no reconocido','err')}
+    else{if(c===p.sku){PK.n=(+$('#qv').value||0)+1;$('#qv').value=PK.n;beepOk()}else toast('Ese no es el artículo de esta línea','err')}
+  };
+}
+function screenPickDone(id){
+  const o=S.orders.find(x=>x.id===id);head(o.id,'Pedido terminado');
+  const inc=o.lines.some(l=>l.inc);
+  view.innerHTML=`<div class="card done"><div class="ck" style="${inc?'background:var(--warnbg);color:var(--warn)':''}">${svg('check',3)}</div><div class="instr">${inc?'Pedido preparado con incidencias':'¡Pedido preparado!'}</div><div class="mut">${h(o.client)}</div></div>
+  <div class="card"><table><tr><th>Artículo</th><th class="n">Pide</th><th class="n">Cogido</th></tr>${o.lines.map(l=>{const p=prod(l.sku);return `<tr><td>${p.e} ${h(p.name)}</td><td class="n">${l.qty}</td><td class="n ${l.picked<l.qty?'diffn':'diffp'}">${l.picked??0}</td></tr>`}).join('')}</table></div>
+  <button class="btn acc" id="tk">${svg('tick')} Ver e imprimir ticket</button><button class="btn ghost" id="bk">Volver a pedidos</button>`;
+  $('#tk').onclick=()=>go(screenTicket,'ped',id);
+  $('#bk').onclick=()=>{stack=[[screenHome,[]],[screenPickList,[]]];run()};
+}
+
+/* ---------- RECEPCIÓN ---------- */
+function screenRecList(){
+  head('Recepción','Elige un albarán o escanea su código');
+  const rs=[...S.receipts].sort((a,b)=>(a.status==='done')-(b.status==='done'));
+  view.innerHTML=scanBar('Escanea el código del albarán')+`<div class="list">${rs.map(r=>`<div class="li" data-id="${r.id}"><div class="emo">🚚</div><div class="grow"><b class="mono">${r.id}</b><span class="mut">${h(r.supplier)} · ${r.lines.length} artículos</span></div>${stPill(r.status)}</div>`).join('')}</div>`;
+  wireScan();
+  const open=id=>{const r=S.receipts.find(x=>x.id===id);if(r.status==='done')go(screenRecDone,id);else{if(r.status==='pend'){r.status='cur';save()}go(screenRec,id)}};
+  view.querySelectorAll('.li[data-id]').forEach(l=>l.onclick=()=>open(l.dataset.id));
+  scanHandler=c=>{if(S.receipts.find(r=>r.id===c))open(c);else toast('Ese código no es un albarán','err')};
+}
+let RC={sku:null,n:0};
+function screenRec(id){
+  const r=S.receipts.find(x=>x.id===id);head(r.id,r.supplier);
+  const tot=r.lines.reduce((a,l)=>a+l.exp,0),got=r.lines.reduce((a,l)=>a+l.rec,0);
+  let panel='';
+  if(RC.id===id&&RC.sku){const l=r.lines.find(x=>x.sku===RC.sku),p=prod(RC.sku);
+    panel=`<div class="card" style="border:2px solid var(--acc)"><div class="step">Contar unidades recibidas</div><div class="prod"><div class="emo">${p.e}</div><div><b>${h(p.name)}</b><span class="mut">Esperadas: ${l.exp} · Ya recibidas: ${l.rec}</span></div></div>
+    <div class="qty"><button id="qm">−</button><input id="qv" type="number" inputmode="numeric" value="${RC.n}"><button id="qp">+</button></div>
+    <div class="mut" style="text-align:center">Escanea cada unidad o escribe el número</div>
+    <div class="row"><button class="btn ghost sm" id="qC">Cancelar</button><button class="btn ok sm" id="qOk">Confirmar</button></div></div>`}
+  view.innerHTML=`<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between"><b>Recibido ${got} de ${tot} uds</b></div><div class="prog"><i style="width:${Math.min(100,got/tot*100)}%"></i></div></div>`+scanBar('Escanea un artículo del albarán')+panel+
+  `<div class="list">${r.lines.map(l=>{const p=prod(l.sku);const st=l.rec===0?'p-pend':l.rec===l.exp?'p-ok':l.rec>l.exp?'p-err':'p-cur';return `<div class="li" data-s="${l.sku}"><div class="emo">${p.e}</div><div class="grow"><b>${h(p.name)}</b><span class="mut mono">${p.sku}</span></div><span class="pill ${st}">${l.rec} / ${l.exp}</span></div>`}).join('')}</div>
+  <button class="btn acc" id="fin">Cerrar recepción</button>`;
+  wireScan();
+  view.querySelectorAll('.li[data-s]').forEach(x=>x.onclick=()=>{RC={id,sku:x.dataset.s,n:0};run()});
+  if(RC.sku&&RC.id===id){const qv=$('#qv');
+    $('#qm').onclick=()=>{qv.value=Math.max(0,(+qv.value||0)-1);RC.n=+qv.value};$('#qp').onclick=()=>{qv.value=(+qv.value||0)+1;RC.n=+qv.value};qv.oninput=()=>RC.n=+qv.value||0;
+    $('#qC').onclick=()=>{RC={};run()};
+    $('#qOk').onclick=()=>{const n=+qv.value||0;if(n<=0){toast('Indica cuántas unidades han llegado','err');return}
+      const l=r.lines.find(x=>x.sku===RC.sku),p=prod(RC.sku);l.rec+=n;p.stock+=n;log('entrada',{sku:p.sku,qty:n,loc:p.loc,ref:r.id});save();toast(n+' uds recibidas. Ubícalas en '+p.loc,'ok');RC={};run()};
+  }
+  $('#fin').onclick=async()=>{const diff=r.lines.some(l=>l.rec!==l.exp);if(diff&&!await ask('Hay diferencias entre lo esperado y lo recibido. ¿Cerrar igualmente?'))return;r.status='done';r.doneAt=Date.now();r.op=S.op;log('albaran',{ref:r.id});save();stack.pop();go(screenRecDone,id)};
+  scanHandler=c=>{
+    if(RC.sku&&RC.id===id&&c===RC.sku){RC.n=(+$('#qv').value||0)+1;$('#qv').value=RC.n;beepOk();return}
+    const l=r.lines.find(x=>x.sku===c);
+    if(l){RC={id,sku:c,n:1};toast('Artículo del albarán','ok');run()}
+    else toast(prod(c)?'Este artículo NO viene en el albarán':'Código no reconocido','err');
+  };
+}
+function screenRecDone(id){
+  const r=S.receipts.find(x=>x.id===id);head(r.id,'Recepción cerrada');
+  view.innerHTML=`<div class="card done"><div class="ck">${svg('check',3)}</div><div class="instr">Recepción terminada</div><div class="mut">${h(r.supplier)}</div></div>
+  <div class="card"><table><tr><th>Artículo</th><th class="n">Esperado</th><th class="n">Recibido</th><th>Ubicar en</th></tr>${r.lines.map(l=>{const p=prod(l.sku);return `<tr><td>${p.e} ${h(p.name)}</td><td class="n">${l.exp}</td><td class="n ${l.rec===l.exp?'diffp':'diffn'}">${l.rec}</td><td class="mono">${p.loc}</td></tr>`}).join('')}</table></div>
+  <button class="btn acc" id="tk">${svg('tick')} Ver e imprimir ticket</button><button class="btn ghost" id="bk">Volver a recepción</button>`;
+  $('#tk').onclick=()=>go(screenTicket,'alb',id);
+  $('#bk').onclick=()=>{stack=[[screenHome,[]],[screenRecList,[]]];run()};
+}
+
+/* ---------- UBICAR / TRASLADO ---------- */
+let MV={};
+function screenMove(){
+  head('Ubicar','Cambiar un artículo de ubicación');
+  const p=MV.sku&&prod(MV.sku);
+  view.innerHTML=scanBar(p?'Escanea la ubicación de destino':'Escanea el artículo')+(p?
+   `<div class="card"><div class="step">Paso 2 de 2 · Ubicación de destino</div><div class="prod"><div class="emo">${p.e}</div><div><b>${h(p.name)}</b><span class="mut">Ahora está en <b class="mono" style="display:inline">${p.loc}</b></span></div></div><div class="instr" style="margin-top:12px">¿Dónde lo colocas? Escanea la estantería.</div><button class="btn ghost sm" id="mc">Cancelar</button></div>`:
+   `<div class="card"><div class="step">Paso 1 de 2 · Artículo</div><div class="instr">Escanea el artículo que vas a colocar</div><div class="mut">Después escanearás la ubicación donde lo dejas.</div></div>`);
+  wireScan();
+  if(p)$('#mc').onclick=()=>{MV={};run()};
+  scanHandler=async c=>{
+    if(!MV.sku){if(prod(c)){MV={sku:c};toast('Artículo leído','ok');run()}else toast('Escanea primero un artículo','err');return}
+    if(!isLoc(c)){toast('Eso no es una ubicación','err');return}
+    if(c===p.loc){toast('El artículo ya está en '+c,'err');return}
+    const occ=S.products.find(x=>x.loc===c);
+    if(occ&&!await ask('En '+c+' ya está "'+occ.name+'". ¿Compartir la ubicación?'))return;
+    const from=p.loc;p.loc=c;log('traslado',{sku:p.sku,qty:0,loc:c,note:from+' → '+c});save();toast(p.name+' → '+c,'ok');MV={};run();
+  };
+}
+
+/* ---------- INVENTARIO ---------- */
+let IV={};
+function screenInv(){
+  head('Inventario','Recuento ciego por ubicación');
+  if(!IV.loc){
+    view.innerHTML=scanBar('Escanea la ubicación a contar')+`<div class="card"><div class="step">Paso 1 · Ubicación</div><div class="instr">Ve a una estantería y escanea su etiqueta</div><div class="mut">Contarás lo que hay sin ver el stock del sistema. Al final verás si coincide.</div></div>`;
+    wireScan();
+    scanHandler=c=>{if(isLoc(c)){IV={loc:c,cnt:{}};toast('Contando '+c,'ok');run()}else toast('Escanea una ubicación','err')};return;
+  }
+  const exp=S.products.filter(p=>p.loc===IV.loc);const keys=[...new Set([...exp.map(p=>p.sku),...Object.keys(IV.cnt)])];
+  view.innerHTML=`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="mut">Ubicación</div><div class="big" style="font-size:26px">${IV.loc}</div></div><span class="pill p-cur">Contando</span></div>`+scanBar('Escanea cada unidad')+
+  `<div class="list">${keys.length?keys.map(s=>{const p=prod(s);const n=IV.cnt[s]||0;const alien=p.loc!==IV.loc;return `<div class="li"><div class="emo">${p.e}</div><div class="grow"><b>${h(p.name)}</b><span class="mut">${alien?'⚠ No pertenece a esta ubicación':p.sku}</span></div><div class="qty" style="margin:0;gap:6px"><button data-m="${s}" style="width:40px;height:40px;font-size:22px">−</button><b style="min-width:34px;text-align:center;font-size:20px">${n}</b><button data-p="${s}" style="width:40px;height:40px;font-size:22px">+</button></div></div>`}).join(''):'<div class="li mut">Ubicación vacía en el sistema. Escanea lo que encuentres.</div>'}</div>
+  <div class="row"><button class="btn ghost" id="ic">Cancelar</button><button class="btn acc" id="if">Finalizar</button></div>`;
+  wireScan();
+  view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{IV.cnt[b.dataset.m]=Math.max(0,(IV.cnt[b.dataset.m]||0)-1);run()});
+  view.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{IV.cnt[b.dataset.p]=(IV.cnt[b.dataset.p]||0)+1;run()});
+  $('#ic').onclick=()=>{IV={};run()};
+  $('#if').onclick=()=>go(screenInvRes);
+  scanHandler=c=>{const p=prod(c);if(!p){toast(isLoc(c)?'Termina antes esta ubicación':'Código no reconocido','err');return}
+    IV.cnt[c]=(IV.cnt[c]||0)+1;if(p.loc!==IV.loc)toast('Ojo: este artículo debería estar en '+p.loc,'err');else beepOk();run()};
+}
+function screenInvRes(){
+  head('Resultado del recuento',IV.loc);
+  const exp=S.products.filter(p=>p.loc===IV.loc).map(p=>p.sku);const keys=[...new Set([...exp,...Object.keys(IV.cnt)])];
+  let ok=0;const rows=keys.map(s=>{const p=prod(s);const sys=p.loc===IV.loc?p.stock:0;const c=IV.cnt[s]||0;const d=c-sys;if(d===0)ok++;return {p,sys,c,d}});
+  view.innerHTML=`<div class="kpi"><div><b>${keys.length}</b><small>Artículos</small></div><div><b style="color:var(--ok)">${ok}</b><small>Coinciden</small></div><div><b style="color:var(--err)">${keys.length-ok}</b><small>Diferencias</small></div></div>
+  <div class="card"><table><tr><th>Artículo</th><th class="n">Sistema</th><th class="n">Contado</th><th class="n">Dif.</th></tr>${rows.map(r=>`<tr><td>${r.p.e} ${h(r.p.name)}</td><td class="n">${r.sys}</td><td class="n">${r.c}</td><td class="n ${r.d===0?'diffp':'diffn'}">${r.d>0?'+':''}${r.d}</td></tr>`).join('')}</table></div>
+  ${ok===keys.length?`<div class="card done"><div class="ck">${svg('check',3)}</div><b>¡Recuento perfecto!</b></div>`:'<p class="mut">Si has vuelto a contar y estás seguro/a, puedes regularizar: el sistema se ajusta a lo que has contado.</p>'}
+  <div class="row"><button class="btn ghost" id="rc">Volver a contar</button><button class="btn ${ok===keys.length?'ok':'acc'}" id="rg">${ok===keys.length?'Terminar':'Regularizar'}</button></div>`;
+  $('#rc').onclick=()=>{IV.cnt={};history.back()};
+  $('#rg').onclick=()=>{rows.forEach(r=>{if(r.p.loc===IV.loc&&r.d!==0){r.p.stock=r.c;log('ajuste',{sku:r.p.sku,qty:r.d,loc:IV.loc,ref:'INVENTARIO'})}});
+    log('recuento',{loc:IV.loc,note:ok+'/'+keys.length+' coinciden'});save();toast('Inventario de '+IV.loc+' guardado','ok');IV={};stack=[[screenHome,[]],[screenInv,[]]];run()};
+}
+
+/* ---------- CONSULTA ---------- */
+function screenQuery(code){
+  head('Consultar','Escanea un artículo o una ubicación');
+  let card='<div class="card"><div class="instr">Escanea cualquier código</div><div class="mut">Verás la ficha del artículo o lo que hay en la ubicación.</div></div>';
+  if(code&&prod(code)){const p=prod(code);const mv=S.moves.filter(m=>m.sku===p.sku).slice(0,5);
+    card=`<div class="card"><div class="prod"><div class="emo" style="width:72px;height:72px;font-size:40px">${p.e}</div><div><b style="font-size:18px">${h(p.name)}</b><span class="mut mono">${p.sku}</span></div></div>
+    <div class="kpi" style="margin:12px 0 0"><div><b>${p.stock}</b><small>Stock</small></div><div><b class="mono" style="font-size:17px;line-height:26px">${p.loc}</b><small>Ubicación</small></div><div><b style="color:${p.stock<=p.min?'var(--err)':'var(--ok)'}">${p.min}</b><small>Mínimo</small></div></div>
+    ${p.stock<=p.min?'<p style="color:var(--err);font-weight:700;margin:10px 0 0">⚠ Stock bajo mínimo: hay que reponer</p>':''}<div class="step" style="margin-top:12px">Ubicación</div>${locBlocks(p.loc)}
+    <div style="margin-top:10px">${barcode(p.sku).replace('<svg','<svg style="width:100%;height:50px"')}</div></div>
+    ${mv.length?`<div class="card"><div class="step">Últimos movimientos</div><table>${mv.map(m=>`<tr><td>${fmt(m.t)}</td><td>${h(m.type)}</td><td class="n">${m.qty>0?'+':''}${m.qty??''}</td></tr>`).join('')}</table></div>`:''}`}
+  else if(code&&isLoc(code)){const ps=S.products.filter(p=>p.loc===code);
+    card=`<div class="card"><div class="step">Ubicación ${code}</div>${locBlocks(code)}</div><div class="list">${ps.map(p=>`<div class="li" data-s="${p.sku}"><div class="emo">${p.e}</div><div class="grow"><b>${h(p.name)}</b><span class="mut">${p.sku}</span></div><b>${p.stock} uds</b></div>`).join('')||'<div class="li mut">Ubicación vacía</div>'}</div>`}
+  view.innerHTML=scanBar()+card;wireScan();
+  view.querySelectorAll('.li[data-s]').forEach(l=>l.onclick=()=>{stack[stack.length-1]=[screenQuery,[l.dataset.s]];run()});
+  scanHandler=c=>{if(prod(c)||isLoc(c)){beepOk();stack[stack.length-1]=[screenQuery,[c]];run()}else toast('Código no reconocido: '+c,'err')};
+}
+
+/* ---------- STOCK ---------- */
+function screenStock(){
+  head('Stock','Existencias del almacén');
+  const tot=S.products.reduce((a,p)=>a+p.stock,0),low=S.products.filter(p=>p.stock<=p.min);
+  view.innerHTML=`<div class="kpi"><div><b>${S.products.length}</b><small>Artículos</small></div><div><b>${tot}</b><small>Unidades</small></div><div><b style="color:var(--err)">${low.length}</b><small>Bajo mínimo</small></div></div>
+  <input class="field" id="flt" placeholder="Buscar artículo…" style="margin-bottom:12px"><div class="list" id="sl"></div>`;
+  const draw=f=>{$('#sl').innerHTML=S.products.filter(p=>!f||(p.name+p.sku+p.loc).toLowerCase().includes(f)).map(p=>`<div class="li" data-s="${p.sku}"><div class="emo">${p.e}</div><div class="grow"><b>${h(p.name)}</b><span class="mut mono">${p.sku} · ${p.loc}</span></div><span class="pill ${p.stock<=p.min?'p-err':'p-ok'}">${p.stock} uds</span></div>`).join('');
+    view.querySelectorAll('#sl .li').forEach(l=>l.onclick=()=>go(screenQuery,l.dataset.s))};
+  draw('');$('#flt').oninput=e=>draw(e.target.value.toLowerCase());
+  scanHandler=c=>{if(prod(c)||isLoc(c))go(screenQuery,c);else toast('Código no reconocido','err')};
+}
+
+/* ---------- ETIQUETAS ---------- */
+let LT='p';
+function labelsHTML(t){
+  if(t==='p')return S.products.map(p=>`<div class="lab"><div class="t">${p.e} ${h(p.name)}</div>${barcode(p.sku)}<div class="c">${p.sku}</div></div>`).join('');
+  if(t==='l')return S.locations.map(l=>`<div class="lab loc"><div class="t">${l}</div>${barcode(l)}<div class="c">UBICACIÓN</div></div>`).join('');
+  return [...S.orders.map(o=>[o.id,'Pedido · '+o.client]),...S.receipts.map(r=>[r.id,'Albarán · '+r.supplier])].map(d=>`<div class="lab"><div class="t">${h(d[1])}</div>${barcode(d[0])}<div class="c">${d[0]}</div></div>`).join('');
+}
+function screenLabels(){
+  head('Etiquetas','Imprime y pega en las estanterías y productos');
+  view.innerHTML=`<div class="tabs"><button data-t="p" class="${LT==='p'?'on':''}">Artículos</button><button data-t="l" class="${LT==='l'?'on':''}">Ubicaciones</button><button data-t="d" class="${LT==='d'?'on':''}">Documentos</button></div>
+  <button class="btn acc" id="pr" style="margin:0 0 12px">🖨 Imprimir estas etiquetas</button><div class="labels">${labelsHTML(LT)}</div>`;
+  view.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{LT=b.dataset.t;run()});
+  $('#pr').onclick=()=>{const n={p:'Etiquetas de artículos',l:'Etiquetas de ubicaciones',d:'Pedidos y albaranes'}[LT];$('#printArea').innerHTML=`<h2>${n} · ASINDOWN Formación</h2><div class="labels">${labelsHTML(LT)}</div>`;try{window.print()}catch(e){}setTimeout(()=>toast('Si no se abre la impresión, usa el PDF de etiquetas','info'),800)};
+}
+
+/* ---------- TICKETS ---------- */
+function tkDoc(kind,id){return kind==='ped'?S.orders.find(o=>o.id===id):S.receipts.find(r=>r.id===id)}
+function ticketHTML(kind,id){
+  const d=tkDoc(kind,id),ped=kind==='ped';const t=d.doneAt?new Date(d.doneAt):new Date();
+  const fd=t.toLocaleDateString('es-ES'),fh=t.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  let units=0;const lines=d.lines.map(l=>{const p=prod(l.sku);const q=ped?(l.picked??0):l.rec;units+=q;const exp=ped?l.qty:l.exp;
+    return `<div class="ln"><div class="nm">${h(p.name)}</div><div class="r"><span>${p.sku} · ${p.loc}</span><span>${q} / ${exp} uds</span></div>${q!==exp?`<div>** ${ped?'Incompleto':'Diferencia'}: ${q-exp>0?'+':''}${q-exp}</div>`:''}</div>`}).join('');
+  const inc=d.lines.some(l=>(ped?(l.picked??0)!==l.qty:l.rec!==l.exp));
+  return `<div class="tk" style="width:${S.tkw==80?300:230}px">
+  <div class="c b" style="font-size:15px">ASINDOWN</div><div class="c" style="font-size:10.5px;letter-spacing:2px">FORMACIÓN</div><div class="c" style="font-size:11px">Almacén de prácticas</div>
+  <hr><div class="inv">${ped?'PEDIDO PREPARADO':'RECEPCIÓN'}</div>
+  <div class="c big" style="margin-top:6px">${d.id}</div>
+  <div>${ped?'Cliente':'Proveedor'}:</div><div class="b">${h(ped?d.client:d.supplier)}</div>
+  <div class="r"><span>Fecha:</span><span>${fd} ${fh}</span></div>
+  <div class="r"><span>Operario/a:</span><span>${h(d.op||S.op||'-')}</span></div>
+  <hr><div class="r b"><span>ARTÍCULO</span><span>${ped?'COGIDO/PIDE':'LLEGA/ESPERA'}</span></div><hr>
+  ${lines}
+  <hr><div class="r b"><span>Líneas: ${d.lines.length}</span><span>Total: ${units} uds</span></div>
+  <div class="r"><span>Estado:</span><span class="b">${inc?(ped?'INCIDENCIA':'DIFERENCIA'):'CORRECTO'}</span></div>
+  <hr>${barcode(d.id)}<div class="c">${d.id}</div>
+  <hr><div class="c" style="font-size:11px">${ped?'Revisado en expedición:':'Firma de recepción:'}</div><div style="height:26px"></div>
+  <div class="c" style="font-size:11px">Gracias por tu trabajo</div></div>`;
+}
+function printTicket(kind,id){
+  const pa=$('#printArea');pa.innerHTML=ticketHTML(kind,id);const tk=pa.querySelector('.tk');const W=S.tkw==80?80:58;
+  tk.style.width=(W-4)+'mm';pa.style.cssText='display:block;position:absolute;left:-9999px;top:0';
+  const hmm=Math.ceil(tk.offsetHeight*25.4/96)+8;pa.style.cssText='';
+  let st=$('#tkpage');if(!st){st=document.createElement('style');st.id='tkpage';document.head.appendChild(st)}
+  st.textContent=`@page{size:${W}mm ${hmm}mm;margin:0}@media print{#printArea{padding:2mm}}`;
+  window.addEventListener('afterprint',()=>{st.textContent=''},{once:true});
+  log('ticket',{ref:id});
+  try{window.print()}catch(e){}
+  setTimeout(()=>toast('Si no se abre la impresión, abre la app fuera de Claude (GitHub Pages)','info'),900);
+}
+function screenTicket(kind,id){
+  const d=tkDoc(kind,id);head('Ticket',d.id);
+  view.innerHTML=`<div class="tkwrap">${ticketHTML(kind,id)}</div>
+  <button class="btn acc" id="pt">${svg('tick')} Imprimir ticket</button>
+  <p class="mut" style="text-align:center;margin-top:10px">Papel de ${S.tkw==80?80:58} mm · se cambia en Profesorado › Ajustes</p>`;
+  $('#pt').onclick=()=>printTicket(kind,id);
+}
+function screenTickets(){
+  head('Tickets','Pedidos y recepciones terminados');
+  const all=[...S.orders.filter(o=>o.status==='done').map(o=>['ped',o]),...S.receipts.filter(r=>r.status==='done').map(r=>['alb',r])].sort((a,b)=>(b[1].doneAt||0)-(a[1].doneAt||0));
+  view.innerHTML=scanBar('Escanea un pedido o albarán terminado')+(all.length?`<div class="list">${all.map(([k,d])=>`<div class="li" data-k="${k}" data-id="${d.id}"><div class="emo">${k==='ped'?'🧾':'🚚'}</div><div class="grow"><b class="mono">${d.id}</b><span class="mut">${h(k==='ped'?d.client:d.supplier)}${d.doneAt?' · '+fmt(d.doneAt):''}</span></div><span class="pill ${k==='ped'?'p-cur':'p-ok'}">${k==='ped'?'Pedido':'Recepción'}</span></div>`).join('')}</div>`:`<div class="card"><div class="instr">Todavía no hay tickets</div><div class="mut">Aparecen aquí cuando se termina un pedido (Picking) o una recepción.</div></div>`);
+  wireScan();
+  view.querySelectorAll('.li[data-id]').forEach(l=>l.onclick=()=>go(screenTicket,l.dataset.k,l.dataset.id));
+  scanHandler=c=>{const o=S.orders.find(x=>x.id===c&&x.status==='done'),r=S.receipts.find(x=>x.id===c&&x.status==='done');if(o)go(screenTicket,'ped',c);else if(r)go(screenTicket,'alb',c);else toast('Ese documento no está terminado','err')};
+}
+
+/* ---------- PROFESORADO ---------- */
+function screenTeacherGate(){
+  head('Profesorado','Acceso con PIN');
+  view.innerHTML=`<div class="card"><label class="lb">PIN de profesorado</label><input class="field" id="pin" type="password" inputmode="numeric" placeholder="••••"><button class="btn" id="pg">Entrar</button></div>`;
+  const t=()=>{if($('#pin').value===PIN){stack[stack.length-1]=[screenTeacher,[]];run()}else toast('PIN incorrecto','err')};
+  $('#pg').onclick=t;$('#pin').onkeydown=e=>{if(e.key==='Enter')t()};setTimeout(()=>$('#pin').focus(),60);
+}
+function rnd(n){return Math.floor(Math.random()*n)}
+function pickSkus(k){const a=[...S.products].sort(()=>Math.random()-.5);return a.slice(0,k)}
+const CLIENTS=['Supermercado La Plaza','Tienda Hogar Centro','Bar Avenida','Residencia El Pinar','Colegio San José','Hotel Mediterráneo','Frutería Marta','Oficinas Turia'];
+const SUPP=['Distribuciones Levante','Menaje Valencia S.L.','Alimentación del Este','Hogar y Más S.A.'];
+let TT='r';
+function screenTeacher(){
+  head('Panel de profesorado','Seguimiento del alumnado');
+  const byOp={};S.moves.forEach(m=>{if(!m.op)return;const o=byOp[m.op]=byOp[m.op]||{ped:0,alb:0,rec:0,tra:0,inc:0};
+    if(m.type==='pedido')o.ped++;if(m.type==='albaran')o.alb++;if(m.type==='recuento')o.rec++;if(m.type==='traslado')o.tra++;if(m.type==='incidencia')o.inc++});
+  let body='';
+  if(TT==='r')body=`<div class="card"><div class="step">Trabajo por alumno/a</div><table><tr><th>Nombre</th><th class="n">Pedidos</th><th class="n">Albaranes</th><th class="n">Recuentos</th><th class="n">Ubic.</th><th class="n">Errores</th></tr>${Object.entries(byOp).map(([k,o])=>`<tr><td>${h(k)}</td><td class="n">${o.ped}</td><td class="n">${o.alb}</td><td class="n">${o.rec}</td><td class="n">${o.tra}</td><td class="n">${(S.errs||{})[k]||0}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Todavía no hay actividad</td></tr>'}</table></div>
+    <div class="card"><div class="step">Últimos movimientos</div><table><tr><th>Hora</th><th>Quién</th><th>Qué</th><th class="n">Uds</th></tr>${S.moves.filter(m=>!/login|logout/.test(m.type)).slice(0,60).map(m=>`<tr><td style="white-space:nowrap">${fmt(m.t)}</td><td>${h(m.op)}</td><td>${h(m.type)} ${m.sku?'· '+h(prod(m.sku)?.name||m.sku):''}${m.ref?' · '+h(m.ref):''}${m.loc&&!m.sku?' · '+h(m.loc):''}${m.note?' · '+h(m.note):''}</td><td class="n">${m.qty??''}</td></tr>`).join('')}</table></div>
+    <button class="btn ghost" id="csv">Copiar registro (para pegar en Excel)</button>`;
+  if(TT==='g')body=`<div class="card"><div class="step">Crear trabajo nuevo</div><p class="mut">Genera pedidos y albaranes al azar para seguir practicando. Luego imprime sus etiquetas en «Etiquetas › Documentos».</p>
+    <button class="btn acc" id="np">+ Nuevo pedido al azar</button><button class="btn" id="na">+ Nuevo albarán al azar</button></div>
+    <div class="card"><div class="step">Descolocar el almacén</div><p class="mut">Cambia el stock de 3 artículos al azar (como si alguien se hubiera equivocado) para practicar el inventario.</p><button class="btn ghost" id="ds">Crear diferencias de inventario</button></div>`;
+  if(TT==='a')body=`<div class="card"><div class="step">Logo del centro</div>${S.logo?`<img src="${S.logo}" style="max-width:100%;max-height:70px;display:block;margin-bottom:8px">`:'<p class="mut">Sube la imagen del logo de ASINDOWN Formación para que aparezca en la cabecera.</p>'}<input type="file" id="lg" accept="image/*" class="field" style="padding:10px">${S.logo?'<button class="btn ghost sm" id="lgx">Quitar logo</button>':''}</div>
+    <div class="card"><div class="step">Impresora de tickets</div><p class="mut">Ancho del rollo de papel de la PDA.</p><div class="row"><button class="btn sm ${S.tkw==80?'ghost':''}" id="w58">58 mm</button><button class="btn sm ${S.tkw==80?'':'ghost'}" id="w80">80 mm</button></div></div>
+    <div class="card"><div class="step">Datos</div><p class="mut">Vuelve al almacén inicial: stock, pedidos y albaranes de ejemplo. El registro de movimientos se borra.</p><button class="btn err" id="rs">Restablecer almacén</button></div>
+    <div class="card mut">PIN de profesorado: <b>${PIN}</b></div>`;
+  view.innerHTML=`<div class="tabs"><button data-t="r" class="${TT==='r'?'on':''}">Registro</button><button data-t="g" class="${TT==='g'?'on':''}">Generar</button><button data-t="a" class="${TT==='a'?'on':''}">Ajustes</button></div>`+body;
+  view.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TT=b.dataset.t;run()});
+  if(TT==='r')$('#csv').onclick=()=>{const rows=[['fecha','operario','tipo','articulo','cantidad','ubicacion','referencia','nota']].concat(S.moves.map(m=>[fmt(m.t),m.op,m.type,m.sku?(prod(m.sku)?.name||m.sku):'',m.qty??'',m.loc||'',m.ref||'',m.note||'']));
+    const tsv=rows.map(r=>r.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');navigator.clipboard.writeText(tsv).then(()=>toast('Registro copiado. Pégalo en una hoja de cálculo','ok'),()=>toast('No se pudo copiar','err'))};
+  if(TT==='g'){
+    $('#np').onclick=()=>{const id='PED-'+String(S.seq.ped++).padStart(4,'0');S.orders.unshift({id,client:CLIENTS[rnd(CLIENTS.length)],status:'pend',lines:pickSkus(2+rnd(3)).map(p=>({sku:p.sku,qty:1+rnd(Math.max(1,Math.min(5,p.stock)))}))});save();toast('Creado '+id,'ok')};
+    $('#na').onclick=()=>{const id='ALB-'+String(S.seq.alb++).padStart(4,'0');S.receipts.unshift({id,supplier:SUPP[rnd(SUPP.length)],status:'pend',lines:pickSkus(2+rnd(2)).map(p=>({sku:p.sku,exp:(2+rnd(5))*2,rec:0}))});save();toast('Creado '+id,'ok')};
+    $('#ds').onclick=()=>{pickSkus(3).forEach(p=>{p.stock=Math.max(0,p.stock+(rnd(2)?1:-1)*(1+rnd(3)))});save();toast('Hecho. Ahora el sistema no coincide en 3 artículos','info')};
+  }
+  if(TT==='a'){
+    $('#lg').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,120/img.height);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.logo=c.toDataURL('image/png');save();toast('Logo guardado','ok');run()};img.src=rd.result};rd.readAsDataURL(f)};
+    $('#w58').onclick=()=>{S.tkw=58;save();run()};$('#w80').onclick=()=>{S.tkw=80;save();run()};
+    if(S.logo)$('#lgx').onclick=()=>{S.logo='';save();run()};
+    $('#rs').onclick=async()=>{if(!await ask('¿Seguro? Se perderá todo el trabajo hecho en esta PDA.'))return;const keep={logo:S.logo,ops:S.ops,errs:{},tkw:S.tkw};S=Object.assign(seed(),keep);save();toast('Almacén restablecido','ok');home()};
+  }
+}
+
+/* ============ ARRANQUE ============ */
+home();
+</script>
+</body>
+</html>
